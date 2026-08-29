@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kevin Daniel Meza Herazo — Carta de Presentación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@300;400;500&family=Orbitron:wght@500;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:   #04060c;
+    --panel:  rgba(10, 16, 28, .55);
+    --line:   rgba(255,255,255,.14);
+    --blue:   #4fc3ff;
+    --amber:  #ffd166;
+    --ink:    #eef4fb;
+    --ink-dim:#9fb0c4;
+    --font-tech:'Orbitron', 'Space Grotesk', sans-serif;
+    --font-ui:'Rajdhani', 'Inter', sans-serif;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    background: var(--void);
+    color: var(--ink);
+    font-family:'Inter', sans-serif;
+    overflow:hidden;
+  }
+  #globe-canvas{
+    position:fixed; inset:0; width:100%; height:100%; display:block;
+    cursor: grab;
+  }
+  #globe-canvas:active{ cursor: grabbing; }
+
+  .scene{
+    display:none;
+  }
+  .eyebrow{
+    font-family:var(--font-tech);
+    font-size:12px; letter-spacing:.35em; text-transform:uppercase;
+    color: var(--blue); margin-bottom:18px;
+    text-shadow:0 0 12px rgba(79,195,255,.28);
+  }
+  h1{
+    font-family:var(--font-tech); font-weight:700;
+    font-size: clamp(30px, 6vw, 58px); line-height:1.1;
+    letter-spacing:.04em; text-transform:uppercase;
+    text-shadow:0 0 16px rgba(79,195,255,.18);
+  }
+  h1 span{ color: var(--amber); }
+  .subtitle{
+    margin-top:16px; color: var(--ink-dim); font-size:15.5px; font-weight:500;
+    max-width:460px; font-family:var(--font-ui); letter-spacing:.02em;
+  }
+  .note{
+    pointer-events:auto;
+    margin-top:34px;
+    background: var(--panel);
+    border:1px solid var(--line);
+    backdrop-filter: blur(10px);
+    padding:18px 28px;
+    border-radius:16px;
+    font-size:15px;
+    color: var(--ink);
+    font-family:var(--font-ui); letter-spacing:.03em;
+    box-shadow: inset 0 0 20px rgba(79,195,255,.08), 0 0 18px rgba(79,195,255,.12);
+  }
+  .carousel-wrap{
+    position:fixed;
+    inset:0;
+    z-index:3;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    pointer-events:none;
+  }
+  .carousel{
+    width:min(760px, 84vw);
+    display:grid;
+    gap:12px;
+    pointer-events:auto;
+  }
+  .carousel-window{
+    overflow:hidden;
+    border-radius:22px;
+    border:1px solid rgba(125, 211, 252, .08);
+    background:rgba(255,255,255,0.03);
+    backdrop-filter:none;
+    box-shadow:none;
+    transform:perspective(1000px) rotateX(8deg) rotateY(-4deg);
+  }
+  .carousel-track{
+    display:flex;
+    transition:transform .35s ease;
+  }
+  .sector-card{
+    min-width:100%;
+    padding:16px 20px;
+    display:grid;
+    gap:6px;
+    position:relative;
+    text-shadow:0 0 10px rgba(79,195,255,.18);
+  }
+  .sector-card::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    background:linear-gradient(90deg, transparent, rgba(125,211,252,.03), transparent);
+    pointer-events:none;
+  }
+  .sector-title{
+    font-family:var(--font-tech);
+    font-size:14px;
+    color:#7dd3ff;
+    margin-bottom:2px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    text-shadow:0 0 10px rgba(125,211,252,.28);
+  }
+  .sector-card ul{
+    list-style:none;
+    display:grid;
+    gap:6px;
+  }
+  .sector-card li{
+    color:rgba(238,244,251,.78);
+    line-height:1.4;
+    font-family:var(--font-ui);
+    letter-spacing:.02em;
+    font-size:13px;
+  }
+  .sector-card strong{
+    color:rgba(255,255,255,.98);
+    font-family:var(--font-tech);
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    font-size:.9em;
+  }
+  .carousel-nav{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+  }
+  .carousel-nav button{
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:999px;
+    padding:10px 14px;
+    background:rgba(255,255,255,.03);
+    color:var(--ink);
+    cursor:pointer;
+    font-size:12px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    box-shadow:0 0 8px rgba(79,195,255,.06);
+    font-family:var(--font-tech);
+  }
+  .hint{
+    position:fixed; left:50%; bottom:26px; transform:translateX(-50%);
+    z-index:2; font-size:12.5px; letter-spacing:.06em; color: var(--ink-dim);
+    display:flex; align-items:center; gap:8px; pointer-events:none;
+  }
+  .hint .dot{
+    width:6px; height:6px; border-radius:50%; background: var(--blue);
+    animation: blink 1.6s ease-in-out infinite;
+  }
+  @keyframes blink{ 0%,100%{ opacity:.3 } 50%{ opacity:1 } }
+
+  @media (max-width:600px){
+    h1{ font-size: 34px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="globe-canvas"></canvas>
+
+<div class="carousel-wrap">
+  <div class="carousel">
+    <div class="carousel-window">
+      <div class="carousel-track" id="carouselTrack">
+        <div class="sector-card">
+          <div class="sector-title">👤 Información personal</div>
+          <ul>
+            <li><strong>Edad:</strong> 15 años</li>
+            <li><strong>Meta personal:</strong> Ser exitoso</li>
+            <li><strong>Plan para el futuro:</strong> Ser exitoso</li>
+            <li><strong>Logro del que estás orgulloso:</strong> Estudiar</li>
+          </ul>
+        </div>
+        <div class="sector-card">
+          <div class="sector-title">🎨 Gustos personales</div>
+          <ul>
+            <li><strong>Color favorito:</strong> Amarillo</li>
+            <li><strong>Color de ropa preferido:</strong> Negro</li>
+            <li><strong>Animal favorito:</strong> Perro</li>
+            <li><strong>País favorito:</strong> Colombia</li>
+            <li><strong>Lugar que quieres visitar:</strong> Estados Unidos</li>
+          </ul>
+        </div>
+        <div class="sector-card">
+          <div class="sector-title">🍽️ Comida</div>
+          <ul>
+            <li><strong>Comida favorita:</strong> Lengua de vaca</li>
+            <li><strong>Comida que no te gusta:</strong> Brócoli</li>
+          </ul>
+        </div>
+        <div class="sector-card">
+          <div class="sector-title">🎮 Hobbies y entretenimiento</div>
+          <ul>
+            <li><strong>Hobby favorito:</strong> Jugar</li>
+            <li><strong>Juego favorito:</strong> BloodStrike</li>
+            <li><strong>Serie favorita:</strong> La Casa de Papel</li>
+            <li><strong>Película favorita:</strong> Avengers</li>
+          </ul>
+        </div>
+        <div class="sector-card">
+          <div class="sector-title">🎵 Música</div>
+          <ul>
+            <li><strong>Estilo de música:</strong> Salsa</li>
+            <li><strong>Canción favorita:</strong> Quiéreme</li>
+          </ul>
+        </div>
+        <div class="sector-card">
+          <div class="sector-title">🏀 Deportes</div>
+          <ul>
+            <li><strong>Deporte favorito:</strong> Baloncesto</li>
+            <li><strong>Deporte que practicas:</strong> Baloncesto</li>
+          </ul>
+        </div>
+        <div class="sector-card">
+          <div class="sector-title">📚 Estudios</div>
+          <ul>
+            <li><strong>Asignatura favorita:</strong> Español</li>
+          </ul>
+        </div>
+        <div class="sector-card">
+          <div class="sector-title">🚗 Vehículos</div>
+          <ul>
+            <li><strong>Vehículo favorito:</strong> Moto eléctrica Ofero</li>
+          </ul>
+        </div>
+        <div class="sector-card">
+          <div class="sector-title">👨‍👩‍👧‍👦 Personas importantes</div>
+          <ul>
+            <li><strong>Mejor amiga:</strong> Stefany</li>
+            <li><strong>Familiar importante:</strong> Hermano</li>
+            <li><strong>Algo que te hace reír:</strong> Stefany</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="carousel-nav">
+      <button id="prevSector">← Anterior</button>
+      <button id="nextSector">Siguiente →</button>
+    </div>
+  </div>
+</div>
+
+<div class="hint"><span class="dot"></span>Arrastra el planeta para girarlo</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three/examples/js/controls/OrbitControls.js"></script>
+<script>
+
+const canvas = document.getElementById('globe-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, window.innerWidth/window.innerHeight, 0.1, 1000);
+camera.position.set(0, 0, 8.5);
+
+function resize(){
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+}
+resize();
+window.addEventListener('resize', resize);
+
+// ---------- Controls: drag to rotate ----------
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.enablePan = false;
+controls.enableZoom = true;
+controls.minDistance = 5;
+controls.maxDistance = 14;
+controls.rotateSpeed = 0.55;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.45;
+
+// ---------- Starfield ----------
+function createStarTexture(){
+  const size = 64;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const gradient = ctx.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
+  gradient.addColorStop(0, 'rgba(255,255,255,1)');
+  gradient.addColorStop(0.2, 'rgba(255,255,255,0.8)');
+  gradient.addColorStop(0.4, 'rgba(180,220,255,0.4)');
+  gradient.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, size, size);
+  return new THREE.CanvasTexture(canvas);
+}
+
+const starTexture = createStarTexture();
+
+function buildStars(count, spread, size, color, opacity){
+  const positions = new Float32Array(count*3);
+  const sizes = new Float32Array(count);
+  const alphas = new Float32Array(count);
+  for(let i=0;i<count;i++){
+    const r = spread * (0.55 + Math.random()*0.45);
+    const theta = Math.random()*Math.PI*2;
+    const phi = Math.acos((Math.random()*2)-1);
+    positions[i*3]   = r*Math.sin(phi)*Math.cos(theta);
+    positions[i*3+1] = r*Math.sin(phi)*Math.sin(theta);
+    positions[i*3+2] = r*Math.cos(phi);
+    sizes[i] = size * (0.65 + Math.random()*1.2);
+    alphas[i] = 0.4 + Math.random()*0.6;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions,3));
+  geo.setAttribute('size', new THREE.BufferAttribute(sizes,1));
+  geo.setAttribute('alpha', new THREE.BufferAttribute(alphas,1));
+  const mat = new THREE.PointsMaterial({
+    color,
+    size,
+    sizeAttenuation:true,
+    transparent:true,
+    opacity:opacity,
+    map: starTexture,
+    alphaTest:0.02,
+    depthWrite:false,
+    blending:THREE.AdditiveBlending
+  });
+  return new THREE.Points(geo, mat);
+}
+
+const stars1 = buildStars(2400, 130, 0.55, 0xffffff, 0.75);
+const stars2 = buildStars(900, 95, 1.4, 0xbfe0ff, 0.42);
+const stars3 = buildStars(1400, 150, 0.3, 0xffffff, 0.35);
+scene.add(stars1);
+scene.add(stars2);
+scene.add(stars3);
+
+// ---------- Lighting (sun from one side, like the reference photo) ----------
+const sun = new THREE.DirectionalLight(0xffffff, 1.9);
+sun.position.set(5, 2, 4);
+scene.add(sun);
+scene.add(new THREE.AmbientLight(0x1a2740, 0.55));
+
+// ---------- Earth group ----------
+const earthGroup = new THREE.Group();
+earthGroup.rotation.z = 23.4 * Math.PI/180;
+scene.add(earthGroup);
+
+const loader = new THREE.TextureLoader();
+const BASE = 'https://cdn.jsdelivr.net/npm/three-globe/example/img/';
+
+const dayTex   = loader.load(BASE + 'earth-blue-marble.jpg');
+const bumpTex  = loader.load(BASE + 'earth-topology.png');
+const specTex  = loader.load(BASE + 'earth-water.png');
+const cloudsTex = loader.load('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/textures/planets/earth_clouds_1024.png');
+
+const earthGeo = new THREE.SphereGeometry(2.6, 96, 96);
+const earthMat = new THREE.MeshPhongMaterial({
+  map: dayTex,
+  bumpMap: bumpTex,
+  bumpScale: 0.04,
+  specularMap: specTex,
+  specular: new THREE.Color(0x333333),
+  shininess: 12
+});
+const earth = new THREE.Mesh(earthGeo, earthMat);
+earthGroup.add(earth);
+
+const nightTex = loader.load('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/textures/planets/earth_lights_2048.png');
+const nightGeo = new THREE.SphereGeometry(2.62, 96, 96);
+const nightMat = new THREE.ShaderMaterial({
+  uniforms: {
+    nightMap: { value: nightTex },
+    lightDir: { value: new THREE.Vector3(5, 2, 4).normalize() }
+  },
+  vertexShader: `
+    varying vec2 vUv;
+    varying vec3 vNormal;
+    void main(){
+      vUv = uv;
+      vNormal = normalize(normalMatrix * normal);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: `
+    uniform sampler2D nightMap;
+    uniform vec3 lightDir;
+    varying vec2 vUv;
+    varying vec3 vNormal;
+    void main(){
+      float brightness = dot(vNormal, normalize(lightDir));
+      float mask = smoothstep(0.65, 0.25, brightness);
+      vec4 tex = texture2D(nightMap, vUv);
+      vec3 glow = tex.rgb * mask * 1.6;
+      gl_FragColor = vec4(glow, tex.a * mask);
+    }
+  `,
+  transparent:true,
+  blending:THREE.AdditiveBlending,
+  depthWrite:false
+});
+const nightLights = new THREE.Mesh(nightGeo, nightMat);
+earthGroup.add(nightLights);
+
+const cloudsGeo = new THREE.SphereGeometry(2.635, 96, 96);
+const cloudsMat = new THREE.MeshPhongMaterial({
+  map: cloudsTex,
+  transparent: true,
+  opacity: 0.42,
+  depthWrite: false
+});
+const clouds = new THREE.Mesh(cloudsGeo, cloudsMat);
+earthGroup.add(clouds);
+
+// ---------- Atmosphere glow (fresnel shader, like the blue rim in the photo) ----------
+const atmoGeo = new THREE.SphereGeometry(2.78, 96, 96);
+const atmoMat = new THREE.ShaderMaterial({
+  transparent: true,
+  side: THREE.BackSide,
+  uniforms: { glowColor: { value: new THREE.Color(0x5ec8ff) } },
+  vertexShader: `
+    varying vec3 vNormal;
+    void main(){
+      vNormal = normalize(normalMatrix * normal);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: `
+    varying vec3 vNormal;
+    uniform vec3 glowColor;
+    void main(){
+      float intensity = pow(0.62 - dot(vNormal, vec3(0.0,0.0,1.0)), 3.0);
+      gl_FragColor = vec4(glowColor, clamp(intensity, 0.0, 1.0) * 0.85);
+    }
+  `
+});
+const atmosphere = new THREE.Mesh(atmoGeo, atmoMat);
+earthGroup.add(atmosphere);
+
+earthGroup.rotation.y = -0.6;
+
+const clock = new THREE.Clock();
+const planetTarget = { x: 0, y: 0 };
+function animate(){
+  requestAnimationFrame(animate);
+  const dt = clock.getDelta();
+  clouds.rotation.y += dt * 0.02;
+  const starTurn = 0.004;
+  stars1.rotation.y += (planetTarget.x - stars1.rotation.y) * starTurn;
+  stars2.rotation.y += (planetTarget.x - stars2.rotation.y) * starTurn;
+  stars3.rotation.y += (planetTarget.x - stars3.rotation.y) * starTurn;
+  earthGroup.rotation.y += (planetTarget.x - earthGroup.rotation.y) * 0.08;
+  earthGroup.rotation.x += (planetTarget.y - earthGroup.rotation.x) * 0.08;
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+const track = document.getElementById('carouselTrack');
+const prevBtn = document.getElementById('prevSector');
+const nextBtn = document.getElementById('nextSector');
+let currentSector = 0;
+const totalSectors = track.children.length;
+let currentRotation = 0;
+
+function updateCarousel(){
+  const offset = -currentSector * 100;
+  track.style.transform = `translateX(${offset}%)`;
+  currentRotation = currentSector * Math.PI;
+  planetTarget.x = currentRotation;
+  planetTarget.y = Math.sin(currentRotation * 0.5) * 0.6;
+}
+
+prevBtn.addEventListener('click', () => {
+  currentSector = (currentSector - 1 + totalSectors) % totalSectors;
+  updateCarousel();
+});
+
+nextBtn.addEventListener('click', () => {
+  currentSector = (currentSector + 1) % totalSectors;
+  updateCarousel();
+});
+
+updateCarousel();
+</script>
+</body>
+</html>
